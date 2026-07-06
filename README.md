@@ -16,6 +16,10 @@ Built with **ESP-IDF v5.x** (not Arduino IDE). The firmware uses `idf.py` and CM
 
 Default sample interval: **5 seconds** (configurable in `firmware/main/app_config.c`).
 
+**Wiring schematic:** see [docs/SCHEMATIC.md](docs/SCHEMATIC.md) · [SVG](docs/schematic.svg) · [PNG](docs/schematic.png)
+
+**Canada prototype BOM:** see [docs/PROTOTYPE_BOM_CA.md](docs/PROTOTYPE_BOM_CA.md) — parts, tools, suppliers, and cost estimates.
+
 ## Repository layout
 
 ```

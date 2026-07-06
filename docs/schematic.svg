@@ -1,0 +1,163 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 820" font-family="Arial, Helvetica, sans-serif">
+  <defs>
+    <style>
+      .title { font-size: 22px; font-weight: bold; fill: #1a1a1a; }
+      .subtitle { font-size: 13px; fill: #444; }
+      .label { font-size: 12px; fill: #222; }
+      .small { font-size: 10px; fill: #555; }
+      .pin { font-size: 11px; fill: #003366; font-weight: bold; }
+      .box { fill: #f8f9fb; stroke: #333; stroke-width: 2; }
+      .opt { stroke-dasharray: 8 4; }
+      .wire { stroke: #222; stroke-width: 2; fill: none; }
+      .bus3v3 { stroke: #c0392b; }
+      .busgnd { stroke: #2c3e50; }
+      .signal { stroke: #2980b9; }
+      .optwire { stroke: #888; stroke-dasharray: 6 4; }
+      .note { fill: #fff8e6; stroke: #d4a017; stroke-width: 1.5; }
+    </style>
+  </defs>
+
+  <!-- Title -->
+  <text x="40" y="40" class="title">DhartiSense v1  Wiring Schematic</text>
+  <text x="40" y="62" class="subtitle">ESP32 DevKit field node � DHT22 + capacitive soil probes + optional RS485 NPK</text>
+  <text x="40" y="80" class="small">Rev 1.0 � Matches firmware/main/app_config.c</text>
+
+  <!-- ESP32 DevKit -->
+  <rect x="420" y="120" width="280" height="420" class="box" rx="8"/>
+  <text x="560" y="150" text-anchor="middle" class="label" font-weight="bold">U1  ESP32 DevKit</text>
+  <text x="560" y="168" text-anchor="middle" class="small">ESP-WROOM-32 � USB-UART</text>
+
+  <!-- ESP32 pins (left side) -->
+  <text x="440" y="210" class="pin">3V3</text>
+  <line x1="480" y1="206" x2="520" y2="206" class="wire bus3v3"/>
+  <text x="440" y="240" class="pin">GND</text>
+  <line x1="480" y1="236" x2="520" y2="236" class="wire busgnd"/>
+  <text x="440" y="280" class="pin">GPIO4</text>
+  <line x1="500" y1="276" x2="520" y2="276" class="wire signal"/>
+  <text x="440" y="320" class="pin">GPIO34</text>
+  <line x1="500" y1="316" x2="520" y2="316" class="wire signal"/>
+  <text x="440" y="360" class="pin">GPIO35</text>
+  <line x1="500" y1="356" x2="520" y2="356" class="wire signal optwire"/>
+  <text x="430" y="400" class="small">(OPT)</text>
+  <text x="440" y="420" class="pin">GPIO17 TX</text>
+  <line x1="500" y1="416" x2="520" y2="416" class="wire signal optwire"/>
+  <text x="440" y="460" class="pin">GPIO16 RX</text>
+  <line x1="500" y1="456" x2="520" y2="456" class="wire signal optwire"/>
+  <text x="440" y="500" class="pin">GPIO18</text>
+  <line x1="500" y1="496" x2="520" y2="496" class="wire signal optwire"/>
+
+  <!-- Power rails -->
+  <line x1="80" y1="110" x2="80" y2="700" class="wire bus3v3"/>
+  <text x="55" y="100" class="label" fill="#c0392b">+3V3</text>
+  <line x1="140" y1="110" x2="140" y2="700" class="wire busgnd"/>
+  <text x="120" y="100" class="label" fill="#2c3e50">GND</text>
+
+  <!-- Tie ESP 3V3/GND to rails -->
+  <line x1="80" y1="206" x2="520" y2="206" class="wire bus3v3"/>
+  <line x1="140" y1="236" x2="520" y2="236" class="wire busgnd"/>
+
+  <!-- DHT22 -->
+  <rect x="40" y="260" width="160" height="120" class="box" rx="6"/>
+  <text x="120" y="285" text-anchor="middle" class="label" font-weight="bold">U2  DHT22</text>
+  <text x="120" y="302" text-anchor="middle" class="small">AM2302</text>
+  <text x="55" y="330" class="small">VCC</text>
+  <text x="55" y="350" class="small">DATA</text>
+  <text x="55" y="370" class="small">GND</text>
+  <line x1="100" y1="326" x2="80" y2="326" class="wire bus3v3"/>
+  <line x1="100" y1="366" x2="140" y2="366" class="wire busgnd"/>
+  <line x1="100" y1="346" x2="200" y2="346" class="wire signal"/>
+  <line x1="200" y1="346" x2="200" y2="276" class="wire signal"/>
+  <line x1="200" y1="276" x2="500" y2="276" class="wire signal"/>
+
+  <!-- Pull-up R1 -->
+  <rect x="210" y="200" width="50" height="24" fill="#fff" stroke="#333" stroke-width="1.5" rx="3"/>
+  <text x="235" y="216" text-anchor="middle" class="small">R1 10k</text>
+  <line x1="235" y1="224" x2="235" y2="246" class="wire"/>
+  <line x1="235" y1="246" x2="200" y2="246" class="wire signal"/>
+  <line x1="200" y1="246" x2="200" y2="206" class="wire bus3v3"/>
+  <line x1="200" y1="206" x2="80" y2="206" class="wire bus3v3"/>
+
+  <!-- Soil sensor 1 -->
+  <rect x="40" y="430" width="180" height="110" class="box" rx="6"/>
+  <text x="130" y="455" text-anchor="middle" class="label" font-weight="bold">U3  Soil Moisture</text>
+  <text x="130" y="472" text-anchor="middle" class="small">Capacitive � Probe 1</text>
+  <text x="55" y="500" class="small">VCC</text>
+  <text x="55" y="520" class="small">AOUT</text>
+  <text x="55" y="540" class="small">GND</text>
+  <line x1="100" y1="496" x2="80" y2="496" class="wire bus3v3"/>
+  <line x1="100" y1="516" x2="240" y2="516" class="wire signal"/>
+  <line x1="240" y1="516" x2="240" y2="316" class="wire signal"/>
+  <line x1="240" y1="316" x2="500" y2="316" class="wire signal"/>
+  <line x1="100" y1="536" x2="140" y2="536" class="wire busgnd"/>
+
+  <!-- Soil sensor 2 OPT -->
+  <rect x="40" y="570" width="180" height="110" class="box opt" rx="6"/>
+  <text x="130" y="595" text-anchor="middle" class="label" font-weight="bold">U4  Soil Moisture (OPT)</text>
+  <text x="130" y="612" text-anchor="middle" class="small">Capacitive � Probe 2</text>
+  <text x="55" y="640" class="small">VCC</text>
+  <text x="55" y="660" class="small">AOUT</text>
+  <text x="55" y="680" class="small">GND</text>
+  <line x1="100" y1="636" x2="80" y2="636" class="wire bus3v3"/>
+  <line x1="100" y1="656" x2="260" y2="656" class="wire optwire"/>
+  <line x1="260" y1="656" x2="260" y2="356" class="wire optwire"/>
+  <line x1="260" y1="356" x2="500" y2="356" class="wire optwire"/>
+  <line x1="100" y1="676" x2="140" y2="676" class="wire busgnd"/>
+
+  <!-- MAX485 OPT -->
+  <rect x="780" y="360" width="200" height="180" class="box opt" rx="6"/>
+  <text x="880" y="385" text-anchor="middle" class="label" font-weight="bold">U5  MAX485 (OPT)</text>
+  <text x="880" y="402" text-anchor="middle" class="small">RS485 transceiver</text>
+  <text x="795" y="430" class="small">VCC � 3V3</text>
+  <text x="795" y="450" class="small">GND � GND</text>
+  <text x="795" y="470" class="small">DI  � GPIO17</text>
+  <text x="795" y="490" class="small">RO  � GPIO16</text>
+  <text x="795" y="510" class="small">DE+RE � GPIO18</text>
+  <text x="795" y="530" class="small">A, B � sensor bus</text>
+
+  <!-- Wires to MAX485 -->
+  <line x1="700" y1="416" x2="780" y2="466" class="wire optwire"/>
+  <line x1="700" y1="456" x2="780" y2="486" class="wire optwire"/>
+  <line x1="700" y1="496" x2="780" y2="506" class="wire optwire"/>
+  <line x1="700" y1="416" x2="700" y2="496" class="wire optwire"/>
+  <line x1="520" y1="416" x2="700" y2="416" class="wire optwire"/>
+  <line x1="520" y1="456" x2="700" y2="456" class="wire optwire"/>
+  <line x1="520" y1="496" x2="700" y2="496" class="wire optwire"/>
+  <line x1="880" y1="360" x2="880" y2="330" class="wire bus3v3 optwire"/>
+  <line x1="880" y1="330" x2="80" y2="330" class="wire bus3v3 optwire"/>
+  <line x1="900" y1="540" x2="900" y2="676" class="wire busgnd optwire"/>
+  <line x1="900" y1="676" x2="140" y2="676" class="wire busgnd optwire"/>
+
+  <!-- RS485 Sensor -->
+  <rect x="1020" y="380" width="150" height="140" class="box opt" rx="6"/>
+  <text x="1095" y="405" text-anchor="middle" class="label" font-weight="bold">J1  NPK Sensor</text>
+  <text x="1095" y="422" text-anchor="middle" class="small">7-in-1 RS485</text>
+  <text x="1035" y="450" class="small">A � MAX485 A</text>
+  <text x="1035" y="470" class="small">B � MAX485 B</text>
+  <text x="1035" y="495" class="small">VCC: 524V*</text>
+  <text x="1035" y="515" class="small">GND: common </text>
+  <line x1="980" y1="450" x2="1020" y2="446" class="wire optwire"/>
+  <line x1="980" y1="470" x2="1020" y2="466" class="wire optwire"/>
+
+  <!-- USB Power -->
+  <rect x="480" y="560" width="160" height="60" class="box" rx="6"/>
+  <text x="560" y="585" text-anchor="middle" class="label" font-weight="bold">USB 5V Input</text>
+  <text x="560" y="605" text-anchor="middle" class="small">Onboard 3.3 V regulator</text>
+  <line x1="560" y1="560" x2="560" y2="540" class="wire"/>
+  <line x1="560" y1="540" x2="560" y2="540" class="wire"/>
+
+  <!-- Legend -->
+  <rect x="780" y="120" width="390" height="200" class="note" rx="8"/>
+  <text x="800" y="148" class="label" font-weight="bold">Legend &amp; notes</text>
+  <line x1="800" y1="168" x2="840" y2="168" class="wire bus3v3"/><text x="850" y="172" class="small">+3V3 power</text>
+  <line x1="800" y1="188" x2="840" y2="188" class="wire busgnd"/><text x="850" y="192" class="small">GND</text>
+  <line x1="800" y1="208" x2="840" y2="208" class="wire signal"/><text x="850" y="212" class="small">Signal (required)</text>
+  <line x1="800" y1="228" x2="840" y2="228" class="wire optwire"/><text x="850" y="232" class="small">Optional (dashed)</text>
+  <text x="800" y="258" class="small">* NPK sensor often needs separate 524 V supply.</text>
+  <text x="800" y="276" class="small">  Tie GND to ESP32 only if sensor manual allows.</text>
+  <text x="800" y="294" class="small">GPIO34/35 are ADC1 input-only pins.</text>
+  <text x="800" y="312" class="small">DHT22: max ~20 cm wire; 10 k� pull-up required.</text>
+
+  <!-- Footer -->
+  <text x="40" y="790" class="small">DhartiSense � github.com/utpalpatel1993/DhartiSense � docs/SCHEMATIC.md</text>
+</svg>
