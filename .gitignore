@@ -1,0 +1,14 @@
+# ESP-IDF build artifacts
+firmware/build/
+firmware/sdkconfig
+firmware/sdkconfig.old
+firmware/dependencies.lock
+firmware/managed_components/
+
+# Release output
+dist/
+
+# Editor / OS
+.DS_Store
+.vscode/
+.idea/
