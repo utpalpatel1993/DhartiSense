@@ -6,8 +6,8 @@
 static const char *TAG = "soil_moisture";
 
 static adc_oneshot_unit_handle_t s_adc = NULL;
-static adc1_channel_t s_ch1 = ADC_CHANNEL_MAX;
-static adc1_channel_t s_ch2 = ADC_CHANNEL_MAX;
+static adc1_channel_t s_ch1 = SOIL_MOISTURE_CH_DISABLED;
+static adc1_channel_t s_ch2 = SOIL_MOISTURE_CH_DISABLED;
 static bool s_ch2_enabled = false;
 static adc_atten_t s_atten = ADC_ATTEN_DB_12;
 
@@ -19,13 +19,13 @@ esp_err_t soil_moisture_set_atten(adc_atten_t atten)
 
 esp_err_t soil_moisture_init(adc1_channel_t ch1, adc1_channel_t ch2)
 {
-    if (ch1 == ADC_CHANNEL_MAX) {
+    if (ch1 == SOIL_MOISTURE_CH_DISABLED) {
         return ESP_ERR_INVALID_ARG;
     }
 
     s_ch1 = ch1;
     s_ch2 = ch2;
-    s_ch2_enabled = (ch2 != SOIL_MOISTURE_CH_DISABLED && ch2 != ADC_CHANNEL_MAX);
+    s_ch2_enabled = (ch2 != SOIL_MOISTURE_CH_DISABLED);
 
     adc_oneshot_unit_init_cfg_t unit_cfg = {
         .unit_id = ADC_UNIT_1,

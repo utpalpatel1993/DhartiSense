@@ -10,7 +10,8 @@ extern "C" {
 /* adc1_channel_t alias for ESP-IDF v5.x ADC1 channels */
 typedef adc_channel_t adc1_channel_t;
 
-#define SOIL_MOISTURE_CH_DISABLED ADC_CHANNEL_MAX
+/* Sentinel — ADC_CHANNEL_MAX is not available on all IDF 5.x targets */
+#define SOIL_MOISTURE_CH_DISABLED ((adc_channel_t)0xFF)
 
 esp_err_t soil_moisture_init(adc1_channel_t ch1, adc1_channel_t ch2);
 esp_err_t soil_moisture_set_atten(adc_atten_t atten);
