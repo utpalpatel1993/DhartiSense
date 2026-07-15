@@ -5,10 +5,31 @@ firmware/sdkconfig.old
 firmware/dependencies.lock
 firmware/managed_components/
 
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+
+# Node / Flutter
+node_modules/
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+build/
+*.iml
+
 # Release output
 dist/
+
+# Local secrets
+.env
+.env.*
+!.env.example
 
 # Editor / OS
 .DS_Store
 .vscode/
 .idea/
+*.swp

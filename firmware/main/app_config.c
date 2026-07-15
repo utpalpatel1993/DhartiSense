@@ -1,12 +1,17 @@
 #include "app_config.h"
 
-/* Pin and timing defaults — override via sdkconfig or edit here for v1 hardware */
+/*
+ * Pin and timing defaults for ESP32 DevKit (production field node).
+ * Pi prototype uses different wiring — see pi/README.md.
+ * Override via NVS later; keep in sync with docs/SCHEMATIC.md.
+ */
 
 static gpio_num_t s_dht_pin = GPIO_NUM_4;
 
 static adc_channel_t s_soil_ch1 = ADC_CHANNEL_6; /* GPIO34 */
 static adc_channel_t s_soil_ch2 = ADC_CHANNEL_7; /* GPIO35 */
-static bool s_soil_ch2_enabled = true;
+/* Enable when a second probe is wired to GPIO35 */
+static bool s_soil_ch2_enabled = false;
 
 static adc_atten_t s_adc_atten = ADC_ATTEN_DB_12;
 

@@ -1,3 +1,8 @@
+/**
+ * Orchestrates DHT22, soil ADC, and optional RS485 NPK.
+ * Output maps to docs/DATA_CONTRACT.md for Pi/cloud/mobile.
+ */
+
 #include "app_sensors.h"
 
 #include "app_config.h"

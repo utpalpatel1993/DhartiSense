@@ -8,7 +8,8 @@ static const char *TAG = "dhartisense";
 
 void app_log_banner(void)
 {
-    ESP_LOGI(TAG, "DhartiSense v%s — ESP32 field node", DHARTISENSE_VERSION);
+    ESP_LOGI(TAG, "DhartiSense v%s — Farmer's Friend field node (L1)", DHARTISENSE_VERSION);
+    ESP_LOGI(TAG, "Bench: serial log | Prod: MQTT/HTTPS (DATA_CONTRACT)");
     ESP_LOGI(TAG, "DHT22 GPIO%d | Soil ADC ch%d/ch%d | sample %lu ms",
              app_config_dht_pin(),
              app_config_soil_ch1(),

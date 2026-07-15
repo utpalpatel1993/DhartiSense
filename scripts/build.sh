@@ -1,21 +1,18 @@
 #!/usr/bin/env sh
+# Build DhartiSense ESP32 firmware (idf.py build).
 set -eu
 
-ROOT_DIR="$(CDPATH= cd -- "$(dirname "$0")/.." && pwd)"
-FIRMWARE_DIR="$ROOT_DIR/firmware"
+SCRIPT_DIR="$(CDPATH= cd -- "$(dirname "$0")" && pwd)"
+# shellcheck disable=SC1091
+. "$SCRIPT_DIR/lib/common.sh"
 
-if [ -z "${IDF_PATH:-}" ]; then
-    if [ -f "$HOME/esp/esp-idf/export.sh" ]; then
-        # shellcheck disable=SC1091
-        . "$HOME/esp/esp-idf/export.sh"
-    elif [ -f "$HOME/esp-idf/export.sh" ]; then
-        # shellcheck disable=SC1091
-        . "$HOME/esp-idf/export.sh"
-    else
-        echo "IDF_PATH is not set. Source ESP-IDF export.sh or set IDF_PATH." >&2
-        exit 1
-    fi
+dhartisense_source_idf
+dhartisense_cd_firmware
+
+# Ensure classic ESP32 target (WROOM-32 DevKit)
+if [ ! -f sdkconfig ] && [ ! -f build/config/sdkconfig.json ]; then
+    idf.py set-target esp32
 fi
 
-cd "$FIRMWARE_DIR"
 idf.py build
+echo "Build OK → $FIRMWARE_DIR/build/dhartisense.bin"

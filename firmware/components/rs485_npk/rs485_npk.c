@@ -1,3 +1,9 @@
+/**
+ * RS485 Modbus soil NPK/pH/EC driver (stub).
+ * Production: publish into app_sensor_readings_t → DATA_CONTRACT JSON.
+ * Prototype alternative: Raspberry Pi USB–RS485 (see pi/README.md).
+ */
+
 #include "rs485_npk.h"
 
 #include "esp_log.h"

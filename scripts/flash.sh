@@ -1,28 +1,17 @@
 #!/usr/bin/env sh
+# Flash DhartiSense firmware to ESP32.
+# Usage: ./scripts/flash.sh [/dev/cu.usbserial-XXXX]
+#    or: PORT=/dev/cu.usbserial-XXXX ./scripts/flash.sh
 set -eu
 
-ROOT_DIR="$(CDPATH= cd -- "$(dirname "$0")/.." && pwd)"
-FIRMWARE_DIR="$ROOT_DIR/firmware"
-PORT="${PORT:-${1:-}}"
+SCRIPT_DIR="$(CDPATH= cd -- "$(dirname "$0")" && pwd)"
+# shellcheck disable=SC1091
+. "$SCRIPT_DIR/lib/common.sh"
 
-if [ -z "$PORT" ]; then
-    echo "Usage: PORT=/dev/ttyUSB0 $0" >&2
-    echo "   or: $0 /dev/ttyUSB0" >&2
-    exit 1
-fi
+dhartisense_source_idf
+PORT_RESOLVED="$(dhartisense_resolve_port "${1:-}")"
+dhartisense_cd_firmware
 
-if [ -z "${IDF_PATH:-}" ]; then
-    if [ -f "$HOME/esp/esp-idf/export.sh" ]; then
-        # shellcheck disable=SC1091
-        . "$HOME/esp/esp-idf/export.sh"
-    elif [ -f "$HOME/esp-idf/export.sh" ]; then
-        # shellcheck disable=SC1091
-        . "$HOME/esp-idf/export.sh"
-    else
-        echo "IDF_PATH is not set. Source ESP-IDF export.sh or set IDF_PATH." >&2
-        exit 1
-    fi
-fi
-
-cd "$FIRMWARE_DIR"
-idf.py -p "$PORT" flash
+echo "Flashing on $PORT_RESOLVED ..."
+idf.py -p "$PORT_RESOLVED" flash
+echo "Flash complete."

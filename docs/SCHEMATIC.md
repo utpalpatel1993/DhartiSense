@@ -1,12 +1,20 @@
-# DhartiSense v1 — Schematic & Wiring
+# DhartiSense — Schematic & Wiring
 
-Wiring matches `firmware/main/app_config.c`. Optional blocks are marked **(OPT)**.
+Wiring for the **ESP32 field node** (production L1). Matches `firmware/main/app_config.c`.
 
-## Block diagram
+For the **Raspberry Pi B+ prototype** path, see [PROTOTYPE_BOM_CA.md](./PROTOTYPE_BOM_CA.md) § Pi path and [pi/README.md](../pi/README.md).
+
+Optional blocks are marked **(OPT)**.
+
+**Product context:** [PRODUCT_VISION.md](./PRODUCT_VISION.md) · [ARCHITECTURE.md](./ARCHITECTURE.md)
+
+---
+
+## Block diagram (ESP32 node)
 
 ```
                     ┌─────────────────────────────────────┐
-  USB 5V ──────────►│         ESP32 DevKit                │
+  USB / solar ─────►│         ESP32 DevKit                │
                     │  3V3 ────────┬───────────┬──────────┼──► DHT22 VCC
                     │  GND ────────┴───────────┴──────────┼──► common GND
                     │                                     │
@@ -18,115 +26,126 @@ Wiring matches `firmware/main/app_config.c`. Optional blocks are marked **(OPT)*
                     │  GPIO18 ──────► MAX485 DE+RE (OPT)   │
                     └─────────────────────────────────────┘
                                           │
-                              (OPT) A/B ──┴── RS485 NPK sensor
+                              (OPT) A/B ──┴── RS485 NPK / pH / EC sensor
 ```
 
 ## Visual schematic
 
-- [schematic.svg](./schematic.svg) — editable vector (print at any size)
-- [schematic.png](./schematic.png) — quick reference image
+- [schematic.svg](./schematic.svg) — editable vector
+- [schematic.png](./schematic.png) — quick reference
 
-## Bill of materials (v1)
+## Bill of materials (ESP32 node v1)
 
 | Ref | Qty | Part | Notes |
 |-----|-----|------|-------|
-| U1 | 1 | ESP32 DevKit (30/38-pin, USB-UART) | ESP-WROOM-32 class board |
-| U2 | 1 | DHT22 (AM2302) | 3-wire, 3.3 V logic |
+| U1 | 1 | ESP32 DevKit (30/38-pin, USB-UART) | ESP-WROOM-32 class |
+| U2 | 1 | DHT22 (AM2302) | Ambient air temp + RH |
 | R1 | 1 | 10 kΩ resistor | Pull-up on DHT22 DATA |
-| U3 | 1 | Capacitive soil moisture sensor | Analog output (AOUT) |
-| U4 | 1 | Capacitive soil moisture sensor **(OPT)** | Second probe |
-| U5 | 1 | MAX485 (or SP3485) module **(OPT)** | 3.3 V RS485 transceiver |
-| J1 | 1 | RS485 7-in-1 soil sensor **(OPT)** | Modbus RTU, A/B bus |
-| — | — | Dupont wires / screw terminal | Keep sensor leads short |
+| U3 | 1 | Capacitive soil moisture sensor | Analog AOUT |
+| U4 | 1 | Capacitive soil moisture **(OPT)** | Second probe |
+| U5 | 1 | MAX485 / SP3485 module **(OPT)** | Prefer 3.3 V logic |
+| J1 | 1 | RS485 7-in-1 soil sensor **(OPT)** | Modbus RTU: moisture, temp, pH, EC, NPK |
+| — | — | Dupont / screw terminal | Keep sensor leads short |
 
-## Pin assignment
+**Production (later):** solar panel, charge controller, battery, weatherproof enclosure, optional LTE modem.
+
+## Pin assignment (ESP32)
 
 | ESP32 signal | GPIO | Connected to |
 |--------------|------|--------------|
-| 3V3 | — | DHT22 VCC, soil sensors VCC, MAX485 VCC |
+| 3V3 | — | DHT22 VCC, soil VCC, MAX485 VCC |
 | GND | — | All sensor GND, MAX485 GND |
-| DHT DATA | **4** | DHT22 DATA (via R1 10 kΩ to 3V3) |
-| ADC1_CH6 | **34** | Soil sensor 1 AOUT (input only) |
+| DHT DATA | **4** | DHT22 DATA (+ R1 10 kΩ to 3V3) |
+| ADC1_CH6 | **34** | Soil sensor 1 AOUT (input-only) |
 | ADC1_CH7 | **35** | Soil sensor 2 AOUT **(OPT)** |
 | UART1 TX | **17** | MAX485 DI **(OPT)** |
 | UART1 RX | **16** | MAX485 RO **(OPT)** |
-| RS485 DE/RE | **18** | MAX485 DE + RE (tied together) **(OPT)** |
-
-> GPIO34 and GPIO35 are **input-only** on ESP32 — correct for analog soil probes.
+| RS485 DE/RE | **18** | MAX485 DE + RE tied **(OPT)** |
 
 ## Detailed connections
 
 ### DHT22 (required)
 
-| DHT22 pin | Connect to |
-|-----------|------------|
+| DHT22 | Connect to |
+|-------|------------|
 | VCC | 3V3 |
 | GND | GND |
 | DATA | GPIO4 |
-| — | 10 kΩ from DATA to 3V3 |
+| — | 10 kΩ DATA → 3V3 |
 
-### Soil moisture sensor 1 (required)
+### Capacitive soil 1 (required for analog path)
 
-| Sensor pin | Connect to |
-|------------|------------|
+| Sensor | Connect to |
+|--------|------------|
 | VCC | 3V3 |
 | GND | GND |
 | AOUT | GPIO34 |
 
-### Soil moisture sensor 2 (optional)
+### Capacitive soil 2 (optional)
 
-| Sensor pin | Connect to |
-|------------|------------|
+| Sensor | Connect to |
+|--------|------------|
 | VCC | 3V3 |
 | GND | GND |
 | AOUT | GPIO35 |
 
-Use corrosion-resistant capacitive probes (not raw DC-resistance nails). Many cheap modules output higher voltage when drier.
+Use **capacitive** probes (not resistive nails). Many modules read higher ADC when drier.
 
-### RS485 NPK sensor (optional — firmware stub)
+### RS485 NPK / pH / EC (optional — firmware stub)
 
-| MAX485 pin | Connect to |
-|------------|------------|
-| VCC | 3V3 |
+| MAX485 | Connect to |
+|--------|------------|
+| VCC | 3V3 (or 5 V per module — see logic note) |
 | GND | GND |
 | DI | GPIO17 (ESP TX) |
 | RO | GPIO16 (ESP RX) |
-| DE | GPIO18 |
-| RE | GPIO18 (jumper DE↔RE) |
-| A | Sensor A / D+ |
-| B | Sensor B / D− |
+| DE + RE | GPIO18 (jumpered) |
+| A / B | Probe A / B |
 
-| RS485 sensor | Bus |
-|--------------|-----|
-| VCC | External 5–24 V per sensor datasheet (often separate supply) |
-| GND | Common GND with ESP32 **only if sensor allows it** |
+| RS485 probe | Bus |
+|-------------|-----|
+| VCC | External **5–24 V** per datasheet |
+| GND | Common GND with ESP32 |
 | A, B | MAX485 A, B |
 
-Check your NPK sensor manual for supply voltage, default Modbus address, and baud (default firmware: **9600**).
+Default firmware UART: **9600 baud**, Modbus address **0x01** (confirm in sensor manual).
+
+**Logic-level note:** Prefer **3.3 V / SP3485** modules. If MAX485 is 5 V-only, use a divider on RO → GPIO16.
 
 ## Power notes
 
-- DevKit is powered from **USB** (5 V → onboard 3.3 V regulator).
-- DHT22 and capacitive soil boards run at **3.3 V**.
-- RS485 soil probes often need **5–24 V** — use a separate supply if required; tie grounds together at one point.
-- Field deployment: consider a 5 V USB power bank or 18650 + 5 V boost, then same DevKit USB input.
+- Bench: DevKit from **USB 5 V**.
+- DHT22 + capacitive soil: **3.3 V**.
+- RS485 probe: often **5–12 V** separate supply; common ground.
+- Field (Phase 6+): solar → charge controller → battery → ESP32; deep sleep between samples.
 
 ## Layout tips
 
-1. Keep DHT22 leads **< 20 cm**; use shielded or twisted pair if longer.
-2. Route soil sensor analog wires away from USB/UART switching noise.
-3. Add **100 nF** ceramic cap near each sensor VCC pin if reads are noisy (optional).
-4. RS485: use twisted pair for A/B; **120 Ω** termination at the far end of the bus if cable > 1 m and multiple devices.
+1. DHT22 leads **&lt; 20 cm** when possible.
+2. Keep analog soil wires away from USB/UART noise.
+3. Optional **100 nF** near each sensor VCC if noisy.
+4. RS485: twisted pair A/B; **120 Ω** termination if cable &gt; 1 m.
 
 ## Firmware enable flags
 
 | Feature | `app_config.c` |
 |---------|----------------|
-| Second soil probe | `s_soil_ch2_enabled = true/false` |
-| RS485 NPK | `s_rs485_enabled = true` (after driver implemented) |
+| Second soil probe | `s_soil_ch2_enabled` |
+| RS485 NPK | `s_rs485_enabled` (after Modbus driver) |
+
+## Pi prototype wiring (summary)
+
+| Sensor | Pi B+ |
+|--------|-------|
+| DHT22 DATA | GPIO4 + 10 kΩ to 3.3 V |
+| Capacitive soil AOUT | **ADS1115** A0 (I2C) — Pi has no ADC |
+| RS485 probe | USB–RS485 → `/dev/ttyUSB0` (simplest) |
+
+Full Pi BOM: [PROTOTYPE_BOM_CA.md](./PROTOTYPE_BOM_CA.md).
 
 ## Revision
 
 | Rev | Date | Notes |
 |-----|------|-------|
-| 1.0 | 2026-07-05 | Initial v1 schematic for DevKit + DHT22 + 2× soil + RS485 stub |
+| 1.0 | 2026-07-05 | Initial ESP32 v1 schematic |
+| 1.1 | 2026-07-08 | Farmer's Friend context; Pi path; solar/LTE notes |

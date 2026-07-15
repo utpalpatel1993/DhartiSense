@@ -1,12 +1,15 @@
 #!/usr/bin/env sh
+# Build firmware and copy versioned artifacts into dist/.
 set -eu
 
-ROOT_DIR="$(CDPATH= cd -- "$(dirname "$0")/.." && pwd)"
-FIRMWARE_DIR="$ROOT_DIR/firmware"
-DIST_DIR="$ROOT_DIR/dist"
-VERSION="0.1.0"
+SCRIPT_DIR="$(CDPATH= cd -- "$(dirname "$0")" && pwd)"
+# shellcheck disable=SC1091
+. "$SCRIPT_DIR/lib/common.sh"
 
-"$ROOT_DIR/scripts/build.sh"
+VERSION="0.1.0"
+DIST_DIR="$ROOT_DIR/dist"
+
+"$SCRIPTS_DIR/build.sh"
 
 BUILD_DIR="$FIRMWARE_DIR/build"
 if [ ! -d "$BUILD_DIR" ]; then

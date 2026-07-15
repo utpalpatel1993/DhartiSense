@@ -19,9 +19,9 @@
   </defs>
 
   <!-- Title -->
-  <text x="40" y="40" class="title">DhartiSense v1  Wiring Schematic</text>
-  <text x="40" y="62" class="subtitle">ESP32 DevKit field node � DHT22 + capacitive soil probes + optional RS485 NPK</text>
-  <text x="40" y="80" class="small">Rev 1.0 � Matches firmware/main/app_config.c</text>
+  <text x="40" y="40" class="title">DhartiSense Node v1 — ESP32 Wiring (Farmer\'s Friend L1)</text>
+  <text x="40" y="62" class="subtitle">Production field node: DHT22 + soil ADC + optional RS485 NPK. Prototype may use Raspberry Pi B+ (see PROTOTYPE_BOM_CA.md).</text>
+  <text x="40" y="80" class="small">Rev 1.1 — Matches firmware/main/app_config.c · Product: docs/PRODUCT_VISION.md</text>
 
   <!-- ESP32 DevKit -->
   <rect x="420" y="120" width="280" height="420" class="box" rx="8"/>
