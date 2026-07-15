@@ -2,6 +2,8 @@
 
 Start with the parts that already arrived. Do **not** wait for DHT22 / RS485 NPK to flash and prove the ESP32 + soil path.
 
+**Follow the full walkthrough:** [GETTING_STARTED.md](./GETTING_STARTED.md)
+
 **Product context:** [PRODUCT_VISION.md](./PRODUCT_VISION.md) · Wiring: [SCHEMATIC.md](./SCHEMATIC.md)
 
 ---
