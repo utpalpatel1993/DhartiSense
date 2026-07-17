@@ -1,210 +1,107 @@
-# DhartiSense — Bench Bring-up Plan (what you have now)
+# DhartiSense — Bench Bring-up Plan
 
-Start with the parts that already arrived. Do **not** wait for DHT22 / RS485 NPK to flash and prove the ESP32 + soil path.
-
-**Follow the full walkthrough:** [GETTING_STARTED.md](./GETTING_STARTED.md)
+Short companion to the full walkthrough. **Do the steps in:** [GETTING_STARTED.md](./GETTING_STARTED.md)
 
 **Product context:** [PRODUCT_VISION.md](./PRODUCT_VISION.md) · Wiring: [SCHEMATIC.md](./SCHEMATIC.md)
 
 ---
 
-## 1. Inventory — received vs still needed
+## 1. Inventory — full kit received
 
 ### You have
 
-| Item | Source | Role |
-|------|--------|------|
-| ELEGOO ESP32 DevKit (2×, USB-C, WROOM-32) | [Amazon](https://a.co/d/0a2hvLm5) | MCU — correct chip for this firmware |
-| Electronics / breadboard kit (breadboard, jumpers, resistors, LEDs, …) | [Amazon](https://a.co/d/0bCx8f3K) | Prototyping; **10 kΩ** for DHT later |
-| Capacitive soil moisture sensor(s) | [Amazon](https://a.co/d/05G6auun) | Analog soil → GPIO34 |
-| Soldering iron kit | — | Headers, permanent joints later |
-| Digital multimeter | (already) | Continuity / voltage checks |
+| Item | Role |
+|------|------|
+| ELEGOO ESP32 DevKit (2×, USB-C, WROOM-32) | MCU — headers already fitted (no soldering) |
+| Miuzei breadboard / electronics kit | Breadboard, jumpers, **10 kΩ** for DHT |
+| Capacitive soil moisture sensor(s) | Analog soil → GPIO34 |
+| DHT22 (AM2302) | Air temp + humidity → GPIO4 |
+| MAX485 TTL ↔ RS485 module | UART bridge for Modbus probe |
+| RS485 7-in-1 soil probe | Soil moisture, temp, pH, EC, NPK |
+| Soldering iron kit | Optional — not needed for breadboard |
+| Digital multimeter | Continuity / voltage |
 
-### Still needed for full v1 node (order when ready)
+### Still verify / buy if missing
 
-| Item | Why | Priority |
-|------|-----|----------|
-| **DHT22 (AM2302)** | Air temp + humidity | High — next sensor order |
-| **USB-C data cable** | Flash board (charge-only cables fail) | High — if not in box |
-| **RS485 7-in-1 NPK/pH** + MAX485 + 5–12 V supply | Nutrients / pH / EC | Medium — after soil works |
-| Laptop with ESP-IDF | Build / flash | Required |
+| Item | Why |
+|------|-----|
+| **USB-C data cable** | Flash (charge-only cables fail) |
+| **5–12 V DC adapter** (1 A+) | Power RS485 probe (not from ESP32 3.3 V) |
 
 ### Optional later
 
-- Second soil probe → GPIO35  
-- Project box, solar stack (Phase 6)
+- Second capacitive probe → GPIO35  
+- Enclosure, solar stack (Phase 6)  
+- Raspberry Pi as gateway (not required for this bench path)
 
 ---
 
-## 2. Soldering plan (use iron wisely)
+## 2. Soldering
 
-Do **not** solder sensors to the ESP32 pins yet.
+**Not required** for this bring-up — ESP32 headers are already on the board. Use Dupont / kit jumpers on the breadboard.
 
-| Step | What to solder | When |
-|------|----------------|------|
-| **S1** | Male pin headers on ESP32 **if** they are not already soldered | First session — so board can sit in breadboard |
-| **S2** | Leave soil sensor with its factory header / cable | Plug with Dupont wires |
-| **S3** | Permanent soldered harness / stripboard | Only after serial readings look good for days |
-
-**Iron basics:** tip clean, tin tip, heat pad+pin ~2–3 s, apply solder, cool without tugging. Use flux if joints look dull. Ventilate.
-
-If headers are already soldered on the ELEGOO board: skip S1; go straight to breadboard wiring.
+Permanent harness / stripboard only after serial readings look good for days.
 
 ---
 
-## 3. Phased bring-up (this weekend → next)
+## 3. Phased bring-up (summary)
 
-### Phase 0 — Desk setup (30–60 min)
+| Phase | Action | Success |
+|-------|--------|---------|
+| **0** | ESP-IDF + `./build.sh` | Build OK |
+| **1** | Flash ESP32 alone | Banner in monitor |
+| **2** | Capacitive soil → GPIO34 | `SOIL1` dry ≠ wet |
+| **3** | DHT22 → GPIO4 + 10 kΩ | Real `T=` / `H=` |
+| **4** | MAX485 + probe + 5–12 V | Wired; NPK still `NA` (stub) |
+| **5** | Implement Modbus in `rs485_npk.c` | `N= P= K= pH= EC=` live |
 
-1. Unpack ESP32, identify **USB-C**, **EN** (reset), **BOOT** (IO0) buttons.  
-2. Install / source [ESP-IDF v5.x](https://docs.espressif.com/projects/esp-idf/en/latest/esp32/get-started/index.html).  
-3. Confirm a **data** USB-C cable (power LED + Mac/PC shows a serial device).  
-4. Multimeter: with board USB-powered, measure **3V3 → GND** ≈ 3.3 V.
-
-### Phase 1 — Blink / flash smoke test (no sensors)
-
-Goal: prove the board flashes with DhartiSense (or a stock `hello_world`).
+Full wiring diagrams and commands: [GETTING_STARTED.md](./GETTING_STARTED.md).
 
 ```bash
-cd dhartisense
-chmod +x scripts/*.sh *.sh
+. "$HOME/esp/esp-idf/export.sh"
+cd ~/Karma-Projects/dhartisense
 ./check_env.sh
 ./scripts/set_target.sh esp32    # first time
 ./build.sh
 ./scripts/list_ports.sh
-./flash_monitor.sh               # or pass /dev/cu.usbserial-XXXX
+./flash_monitor.sh
 ```
-
-Scripts live in `scripts/` (wrappers also at repo root). See [scripts/README.md](../scripts/README.md).
-
-**Success:** serial banner + sensor task running (DHT may warn/fail — OK without DHT wired).
-
-If flash fails: hold **BOOT**, click **EN**, release BOOT after upload starts; try another USB port/cable.
-
-### Phase 2 — Soil sensor only (today’s hardware)
-
-Temporarily treat soil channel 2 as off so unused GPIO35 does not confuse you.
-
-**Firmware tweak (recommended before first soil test):** in `firmware/main/app_config.c` set:
-
-```c
-static bool s_soil_ch2_enabled = false;
-```
-
-**Wiring (breadboard):**
-
-```
-Soil sensor          ESP32 DevKit
-───────────          ────────────
-VCC          →       3V3
-GND          →       GND
-AOUT         →       GPIO34
-```
-
-Use male–female Dupont from sensor cable to breadboard / ESP32 rails. Keep soil probe **dry in air** for first test, then press into damp soil / wet tip later for calibration.
-
-**Success log example:**
-
-```
-SOIL1=<number> SOIL2=-1
-```
-
-- Dry air: typically **higher** raw (often ~2500–3500)  
-- Wet: typically **lower** raw (often ~1000–1800)  
-Tune `soil_dry_raw` / `soil_wet_raw` in `app_config.c` after you record both.
-
-**Multimeter check:** AOUT vs GND should sit roughly **0–3 V** (sensor dependent).
-
-### Phase 3 — Add DHT22 (when it arrives)
-
-```
-DHT22          ESP32
-─────          ─────
-VCC     →      3V3
-GND     →      GND
-DATA    →      GPIO4
-          also 10 kΩ from DATA → 3V3  (from breadboard kit)
-```
-
-**Success:**
-
-```
-T=xx.xC H=yy.y% SOIL1=...
-```
-
-### Phase 4 — Calibrate + document
-
-1. Record dry/wet soil raw values.  
-2. Update `soil_dry_raw` / `soil_wet_raw`.  
-3. Optional: second soil probe on GPIO35, set `s_soil_ch2_enabled = true`.  
-4. Photo your breadboard wiring for the repo / yourself.
-
-### Phase 5 — NPK stack (when ordered)
-
-MAX485 + RS485 probe + 5–12 V supply; enable Modbus driver later. Do **not** block Phase 2–3 on this.
 
 ---
 
-## 4. Breadboard layout (recommended)
+## 4. Pin quick reference
 
-```
-     [ USB-C ── ESP32 DevKit straddling breadboard center ]
-              3V3 rail ── soil VCC
-              GND rail ── soil GND
-              GPIO34 ──── soil AOUT
-
-  Leave room on the side for DHT22 + 10k when it arrives.
-```
-
-Tips:
-
-- Power the ESP32 from **USB only** for now (do not also feed 5 V into VIN from another supply unless you know the board).  
-- Soil sensor **VCC = 3V3** for this firmware path (matches schematic). If AOUT stays stuck at 0, some cheap modules need ~5 V on VCC — try carefully and re-measure AOUT &lt; 3.3 V before GPIO34.  
-- Do not leave wet soil on the electronics board — only the probe tip goes in soil/water.
+| Pin | Function |
+|-----|----------|
+| GPIO4 | DHT22 DATA (+ 10 kΩ to 3V3) |
+| GPIO34 | Capacitive soil AOUT |
+| GPIO17 / 16 / 18 | MAX485 DI / RO / DE+RE |
+| 3V3 + GND | Logic power + common ground |
+| Probe VCC | Separate **5–12 V**; GND tied to ESP32 GND |
 
 ---
 
-## 5. Session checklist
+## 5. Firmware status (honest)
 
-| # | Task | Done |
-|---|------|------|
-| 1 | Headers soldered (if needed) | ☐ |
-| 2 | ESP-IDF installed + `idf.py --version` works | ☐ |
-| 3 | USB data cable confirmed | ☐ |
-| 4 | Flash + monitor banner | ☐ |
-| 5 | Soil wired (3V3 / GND / GPIO34) | ☐ |
-| 6 | Dry vs wet SOIL1 changes | ☐ |
-| 7 | `s_soil_ch2_enabled = false` until 2nd probe | ☐ |
-| 8 | Order DHT22 if not in kit | ☐ |
-| 9 | (Later) DHT22 + 10k | ☐ |
-| 10 | (Later) NPK / MAX485 | ☐ |
+| Feature | Status |
+|---------|--------|
+| DHT22 | Implemented |
+| Capacitive soil | Implemented (calibrate dry/wet in `app_config.c`) |
+| RS485 / Modbus NPK | **Stub** — returns `NA` until driver written |
+| Wi‑Fi / cloud publish | Later |
+| Mobile / backend | Scaffold only |
+
+After Phase 4 wiring is done, ask to implement Modbus (include probe model / label photo if possible).
 
 ---
 
 ## 6. Safety
 
-- Soldering iron: stand, tip away from wires/skin, unplug when done.  
-- Never short **3V3** to **5V** or **GND**.  
-- Capacitive soil tip can go in soil/water; **keep the PCB electronics dry**.  
-- Work on a non-conductive desk; ESD: touch metal chassis occasionally.
+- Unplug USB before rewiring.  
+- Never short 3V3 ↔ 5V ↔ GND.  
+- Keep sensor PCBs dry; only probe tips in soil/water.  
+- Common-ground the probe supply; check adapter polarity.
 
 ---
 
-## 7. What “done for this week” looks like
-
-You can call Week 1 a success when:
-
-1. ESP32 flashes DhartiSense firmware.  
-2. Serial shows changing **SOIL1** dry vs wet.  
-3. You have dry/wet calibration notes.  
-4. DHT22 is ordered or in hand for the next session.
-
-Pi path and cloud app stay on the roadmap — this week is **ESP32 + soil bench proof**.
-
----
-
-## Related
-
-- [SCHEMATIC.md](./SCHEMATIC.md)
-- [PROTOTYPE_BOM_CA.md](./PROTOTYPE_BOM_CA.md)
-- [README](../README.md) — build / flash scripts
+*Aligned with full kit — 2026-07-17. Details in GETTING_STARTED.md.*

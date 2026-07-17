@@ -11,8 +11,8 @@
 | **L3 Cloud** | Accounts, weather, AI advice, Q&A, photo diagnosis |
 | **L4 Mobile** | Farmer's Friend app (Android + iOS) |
 
-**Start here (hardware in hand):** [docs/GETTING_STARTED.md](docs/GETTING_STARTED.md)  
-**Product vision:** [docs/PRODUCT_VISION.md](docs/PRODUCT_VISION.md) · **Bring-up notes:** [docs/BRINGUP_PLAN.md](docs/BRINGUP_PLAN.md)
+**Start here (full kit guide):** [docs/GETTING_STARTED.md](docs/GETTING_STARTED.md)  
+**Product vision:** [docs/PRODUCT_VISION.md](docs/PRODUCT_VISION.md) · **Bring-up summary:** [docs/BRINGUP_PLAN.md](docs/BRINGUP_PLAN.md)
 
 ---
 

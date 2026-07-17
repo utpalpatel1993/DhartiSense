@@ -9,7 +9,7 @@ Shopping guide for building a **Farmer's Friend** prototype in Canada. Two paths
 
 **Product vision:** [PRODUCT_VISION.md](./PRODUCT_VISION.md)  
 **Wiring:** [SCHEMATIC.md](./SCHEMATIC.md) · ESP32 pins in `firmware/main/app_config.c`  
-**Parts arrived — start here:** [BRINGUP_PLAN.md](./BRINGUP_PLAN.md)
+**Parts in hand — start here:** [GETTING_STARTED.md](./GETTING_STARTED.md) · [BRINGUP_PLAN.md](./BRINGUP_PLAN.md)
 
 ---
 
