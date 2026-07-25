@@ -19,12 +19,12 @@ static adc_atten_t s_adc_atten = ADC_ATTEN_DB_12;
 static int s_soil_dry_raw = 2800;
 static int s_soil_wet_raw = 1200;
 
-static bool s_rs485_enabled = false;
+static bool s_rs485_enabled = true;
 static uart_port_t s_rs485_uart = UART_NUM_1;
 static gpio_num_t s_rs485_tx = GPIO_NUM_17;
 static gpio_num_t s_rs485_rx = GPIO_NUM_16;
 static gpio_num_t s_rs485_de_re = GPIO_NUM_18;
-static uint32_t s_rs485_baud = 9600;
+static uint32_t s_rs485_baud = 4800; /* many Amazon 7-in-1 clones default to 4800 */
 
 static uint32_t s_sample_period_ms = 5000;
 

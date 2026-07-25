@@ -30,7 +30,9 @@ typedef struct {
     float phosphorus;      /* npk.p_mg_kg */
     float potassium;       /* npk.k_mg_kg */
     float ph;              /* soil.ph */
-    float ec;              /* soil.ec_ms_cm */
+    float ec;              /* soil.ec_ms_cm (from probe µS/cm / 1000) */
+    float soil_moisture_pct; /* from RS485 probe when available */
+    float soil_temp_c;       /* from RS485 probe when available */
 } app_sensor_readings_t;
 
 esp_err_t app_sensors_init(void);

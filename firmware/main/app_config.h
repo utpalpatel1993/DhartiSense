@@ -32,7 +32,7 @@ adc_atten_t app_config_adc_atten(void);
 int app_config_soil_dry_raw(void);
 int app_config_soil_wet_raw(void);
 
-/* RS485 NPK/pH/EC (optional; Modbus stub until driver lands) */
+/* RS485 NPK/pH/EC (Modbus RTU 7-in-1) */
 bool app_config_rs485_enabled(void);
 uart_port_t app_config_rs485_uart(void);
 gpio_num_t app_config_rs485_tx_pin(void);

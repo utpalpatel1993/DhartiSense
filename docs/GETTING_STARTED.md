@@ -38,7 +38,9 @@ Complete bench bring-up for **Farmer's Friend** field node (L1) with your full v
 
 ### Not needed yet
 
-Solar panel, enclosure, Raspberry Pi gateway, mobile app, LTE modem.
+Solar panel, Raspberry Pi gateway, mobile app, LTE modem.
+
+**3D-print fixtures** (cradle, DHT cage, soil keeper, enclosure, stake): [../mechanical/README.md](../mechanical/README.md)
 
 ---
 

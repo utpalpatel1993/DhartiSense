@@ -40,8 +40,12 @@ esp_err_t app_sensors_init(void)
     }
 
     if (app_config_rs485_enabled()) {
-        err = rs485_npk_init(app_config_rs485_uart(), app_config_rs485_de_re_pin());
-        if (err != ESP_OK && err != ESP_ERR_NOT_SUPPORTED) {
+        err = rs485_npk_init(app_config_rs485_uart(),
+                             app_config_rs485_tx_pin(),
+                             app_config_rs485_rx_pin(),
+                             app_config_rs485_de_re_pin(),
+                             app_config_rs485_baud());
+        if (err != ESP_OK) {
             ESP_LOGW(TAG, "RS485 NPK init: %s", esp_err_to_name(err));
         }
     }
@@ -60,6 +64,8 @@ esp_err_t app_sensors_read(app_sensor_readings_t *out)
     out->npk_available = false;
     out->soil_raw1 = -1;
     out->soil_raw2 = -1;
+    out->soil_moisture_pct = 0.0f;
+    out->soil_temp_c = 0.0f;
 
     float temp = 0.0f;
     float hum = 0.0f;
@@ -79,15 +85,20 @@ esp_err_t app_sensors_read(app_sensor_readings_t *out)
     }
 
     if (app_config_rs485_enabled()) {
-        float n = 0, p = 0, k = 0, ph = 0, ec = 0;
-        err = rs485_npk_read(&n, &p, &k, &ph, &ec);
+        rs485_npk_sample_t sample;
+        err = rs485_npk_read(&sample);
         if (err == ESP_OK) {
             out->npk_available = true;
-            out->nitrogen = n;
-            out->phosphorus = p;
-            out->potassium = k;
-            out->ph = ph;
-            out->ec = ec;
+            out->nitrogen = sample.nitrogen;
+            out->phosphorus = sample.phosphorus;
+            out->potassium = sample.potassium;
+            out->ph = sample.ph;
+            out->ec = sample.ec_us_cm / 1000.0f; /* µS/cm → mS/cm */
+            out->soil_moisture_pct = sample.moisture_pct;
+            out->soil_temp_c = sample.temp_c;
+        } else {
+            ESP_LOGW(TAG, "RS485 read failed: %s (check A/B, DE/RE, probe 5V, common GND)",
+                     esp_err_to_name(err));
         }
     }
 

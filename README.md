@@ -12,7 +12,8 @@
 | **L4 Mobile** | Farmer's Friend app (Android + iOS) |
 
 **Start here (full kit guide):** [docs/GETTING_STARTED.md](docs/GETTING_STARTED.md)  
-**Product vision:** [docs/PRODUCT_VISION.md](docs/PRODUCT_VISION.md) · **Bring-up summary:** [docs/BRINGUP_PLAN.md](docs/BRINGUP_PLAN.md)
+**Product vision:** [docs/PRODUCT_VISION.md](docs/PRODUCT_VISION.md) · **Bring-up summary:** [docs/BRINGUP_PLAN.md](docs/BRINGUP_PLAN.md)  
+**3D-print parts:** [mechanical/README.md](mechanical/README.md) · STLs in [`mechanical/stl/`](mechanical/stl/)
 
 ---
 

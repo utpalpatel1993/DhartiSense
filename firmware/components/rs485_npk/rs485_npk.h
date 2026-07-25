@@ -2,9 +2,11 @@
 
 /**
  * RS485 Modbus RTU soil probe (NPK, pH, EC, moisture, soil temp).
- * Stub until Modbus frames match the purchased sensor datasheet.
- * Values feed app_sensor_readings_t → DATA_CONTRACT npk/soil fields.
+ * Supports common 7-in-1 maps (JXCT-style + sequential 0x0000).
+ * Values feed app_sensor_readings_t → DATA_CONTRACT.
  */
+
+#include <stdbool.h>
 
 #include "driver/gpio.h"
 #include "driver/uart.h"
@@ -14,8 +16,22 @@
 extern "C" {
 #endif
 
-esp_err_t rs485_npk_init(uart_port_t uart, gpio_num_t de_re_pin);
-esp_err_t rs485_npk_read(float *n, float *p, float *k, float *ph, float *ec);
+typedef struct {
+    float moisture_pct; /* soil moisture % */
+    float temp_c;       /* soil temperature °C */
+    float ec_us_cm;     /* conductivity µS/cm */
+    float ph;
+    float nitrogen;     /* mg/kg */
+    float phosphorus;
+    float potassium;
+} rs485_npk_sample_t;
+
+esp_err_t rs485_npk_init(uart_port_t uart,
+                         gpio_num_t tx_pin,
+                         gpio_num_t rx_pin,
+                         gpio_num_t de_re_pin,
+                         uint32_t baud);
+esp_err_t rs485_npk_read(rs485_npk_sample_t *out);
 
 #ifdef __cplusplus
 }
